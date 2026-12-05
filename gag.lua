@@ -759,3 +759,29 @@ UserInputService.InputBegan:Connect(function(input, gp)
             if feature == "esp" then ESP:toggle() end
             if feature == "noclip" then Noclip:toggle() end
         end
+    end
+end)
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+titleBar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = i.Position
+        startPos = main.Position
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+UserInputService.InputChanged:Connect(function(i)
+    if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = i.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+print("[GAG] Loaded successfully.")
