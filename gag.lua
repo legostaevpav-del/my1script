@@ -1,6 +1,4 @@
 -- language: Lua, file: gag_final_v9.lua, target: Roblox client (Get A Grip)
--- GAG Final v9: боковые вкладки, тёмная тема, чистая структура под loadstring.
-
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -8,10 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local LocalPlayer = Players.LocalPlayer
-if not LocalPlayer then
-    warn("[GAG] no LocalPlayer")
-    return
-end
+if not LocalPlayer then return end
 
 local ok_cg, CoreGui = pcall(function() return game:GetService("CoreGui") end)
 local parentGui = (ok_cg and CoreGui) or LocalPlayer:WaitForChild("PlayerGui")
@@ -38,9 +33,7 @@ end
 
 local function is_inside_any_player(obj)
     for _, plr in ipairs(Players:GetPlayers()) do
-        if plr.Character and is_inside(obj, plr.Character) then
-            return true
-        end
+        if plr.Character and is_inside(obj, plr.Character) then return true end
     end
     return false
 end
@@ -59,9 +52,7 @@ end
 local function is_inside_tool(obj)
     local p = obj.Parent
     while p and p ~= Workspace do
-        if p:IsA("Tool") then
-            return true
-        end
+        if p:IsA("Tool") then return true end
         p = p.Parent
     end
     return false
@@ -91,12 +82,8 @@ function Weather:kill_particles()
         end
         if is_p and not is_inside_any_player(obj) and not is_inside_vehicle(obj) and not is_inside_tool(obj) then
             local we = true
-            pcall(function()
-                we = obj.Enabled
-            end)
-            pcall(function()
-                obj.Enabled = false
-            end)
+            pcall(function() we = obj.Enabled end)
+            pcall(function() obj.Enabled = false end)
             table.insert(self.disabled_particles, { obj = obj, was_enabled = we })
         end
     end
@@ -109,7 +96,6 @@ function Weather:set_summer()
     pcall(function() Lighting.FogColor = Color3.fromRGB(200, 220, 255) end)
     pcall(function() Lighting.Ambient = Color3.fromRGB(90, 90, 100) end)
     pcall(function() Lighting.OutdoorAmbient = Color3.fromRGB(160, 180, 200) end)
-    
     local atm = Lighting:FindFirstChildOfClass("Atmosphere")
     if atm then
         pcall(function() atm.Density = 0 end)
@@ -126,15 +112,11 @@ end
 function Weather:restore()
     if not self.original then return end
     for k, v in pairs(self.original) do
-        pcall(function()
-            Lighting[k] = v
-        end)
+        pcall(function() Lighting[k] = v end)
     end
     for _, e in ipairs(self.disabled_particles) do
         if e.obj and e.obj.Parent then
-            pcall(function()
-                e.obj.Enabled = e.was_enabled
-            end)
+            pcall(function() e.obj.Enabled = e.was_enabled end)
         end
     end
     self.disabled_particles = {}
@@ -150,29 +132,23 @@ function Fly:start()
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if not hrp or not hum then return end
-    
     hum.PlatformStand = true
-    
     local bv = Instance.new("BodyVelocity")
     bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
     bv.Velocity = Vector3.zero
     bv.Parent = hrp
-    
     local bg = Instance.new("BodyGyro")
     bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
     bg.P = 1e4
     bg.D = 500
     bg.CFrame = hrp.CFrame
     bg.Parent = hrp
-    
     self.bv = bv
     self.bg = bg
     self.active = true
-    
     self.conn = RunService.RenderStepped:Connect(function()
         local cam = Workspace.CurrentCamera
         if not cam then return end
-        
         local move = Vector3.zero
         if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
@@ -180,11 +156,9 @@ function Fly:start()
         if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
         if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move = move - Vector3.new(0, 1, 0) end
-        
         local speed = S.fly_speed
         if move.Magnitude > 0 then move = move.Unit * speed end
         if speed > 10000 and move.Magnitude > 1500 then move = move.Unit * 1500 end
-        
         bv.Velocity = move
         bg.CFrame = CFrame.new(hrp.Position) * cam.CFrame.Rotation
     end)
@@ -192,19 +166,11 @@ end
 
 function Fly:stop()
     if not self.active then return end
-    if self.conn then
-        self.conn:Disconnect()
-    end
-    if self.bv then
-        self.bv:Destroy()
-    end
-    if self.bg then
-        self.bg:Destroy()
-    end
+    if self.conn then self.conn:Disconnect() end
+    if self.bv then self.bv:Destroy() end
+    if self.bg then self.bg:Destroy() end
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hum.PlatformStand = false
-    end
+    if hum then hum.PlatformStand = false end
     self.active = false
     self.bv = nil
     self.bg = nil
@@ -212,11 +178,7 @@ function Fly:stop()
 end
 
 function Fly:toggle()
-    if self.active then
-        self:stop()
-    else
-        self:start()
-    end
+    if self.active then self:stop() else self:start() end
 end
 
 function Fly:reset_position()
@@ -230,9 +192,7 @@ function Fly:reset_position()
         cf = CFrame.new(0, 50, 0)
     end
     hrp.CFrame = cf
-    if Workspace.CurrentCamera then
-        Workspace.CurrentCamera.CFrame = cf
-    end
+    if Workspace.CurrentCamera then Workspace.CurrentCamera.CFrame = cf end
 end
 
 -- ============ NOCLIP ============
@@ -241,27 +201,19 @@ local Noclip = { active = false, char_conn = nil, heart_conn = nil }
 local function apply_noclip(char)
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then
-            pcall(function() part.CanCollide = false end)
-        end
+        if part:IsA("BasePart") then pcall(function() part.CanCollide = false end) end
     end
     local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        pcall(function() hum.PlatformStand = true end)
-    end
+    if hum then pcall(function() hum.PlatformStand = true end) end
 end
 
 local function clear_noclip(char)
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then
-            pcall(function() part.CanCollide = true end)
-        end
+        if part:IsA("BasePart") then pcall(function() part.CanCollide = true end) end
     end
     local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        pcall(function() hum.PlatformStand = false end)
-    end
+    if hum then pcall(function() hum.PlatformStand = false end) end
 end
 
 function Noclip:start()
@@ -270,16 +222,12 @@ function Noclip:start()
     apply_noclip(LocalPlayer.Character)
     self.char_conn = LocalPlayer.CharacterAdded:Connect(function(c)
         task.wait(0.5)
-        if self.active then
-            apply_noclip(c)
-        end
+        if self.active then apply_noclip(c) end
     end)
     self.heart_conn = task.spawn(function()
         while self.active do
             task.wait(0.5)
-            if self.active and LocalPlayer.Character then
-                apply_noclip(LocalPlayer.Character)
-            end
+            if self.active and LocalPlayer.Character then apply_noclip(LocalPlayer.Character) end
         end
     end)
 end
@@ -299,11 +247,7 @@ function Noclip:stop()
 end
 
 function Noclip:toggle()
-    if self.active then
-        self:stop()
-    else
-        self:start()
-    end
+    if self.active then self:stop() else self:start() end
 end
 
 -- ============ ESP ============
@@ -348,30 +292,20 @@ function ESP:start()
     if self.enabled then return end
     self.enabled = true
     self:refresh()
-    self.conn = RunService.Heartbeat:Connect(function()
-        self:refresh()
-    end)
+    self.conn = RunService.Heartbeat:Connect(function() self:refresh() end)
 end
 
 function ESP:stop()
     if not self.enabled then return end
     self.enabled = false
-    if self.conn then
-        self.conn:Disconnect()
-    end
-    for _, h in pairs(self.highlights) do
-        pcall(function() h:Destroy() end)
-    end
+    if self.conn then self.conn:Disconnect() end
+    for _, h in pairs(self.highlights) do pcall(function() h:Destroy() end) end
     self.highlights = {}
     self.conn = nil
 end
 
 function ESP:toggle()
-    if self.enabled then
-        self:stop()
-    else
-        self:start()
-    end
+    if self.enabled then self:stop() else self:start() end
 end
 
 function ESP:recolor()
@@ -384,9 +318,7 @@ function ESP:recolor()
 end
 
 -- ============ GUI ============
-if GENV.GAG.gui and GENV.GAG.gui.Parent then
-    GENV.GAG.gui:Destroy()
-end
+if GENV.GAG.gui and GENV.GAG.gui.Parent then GENV.GAG.gui:Destroy() end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "GAG_Menu"
@@ -413,9 +345,7 @@ local THEME = {
 local function newFrame(parent, props)
     local f = Instance.new("Frame")
     f.BorderSizePixel = 0
-    for k, v in pairs(props) do
-        f[k] = v
-    end
+    for k, v in pairs(props) do f[k] = v end
     f.Parent = parent
     return f
 end
@@ -482,9 +412,7 @@ closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 12
 closeBtn.Parent = titleBar
 corner(closeBtn, 6)
-closeBtn.MouseButton1Click:Connect(function()
-    gui.Enabled = false
-end)
+closeBtn.MouseButton1Click:Connect(function() gui.Enabled = false end)
 
 local sidebar = newFrame(main, {
     Name = "Sidebar",
@@ -537,9 +465,7 @@ local tabs = {
 local tabButtons = {}
 
 local function selectTab(name)
-    for n, t in pairs(tabs) do
-        t.Visible = (n == name)
-    end
+    for n, t in pairs(tabs) do t.Visible = (n == name) end
     for n, b in pairs(tabButtons) do
         if n == name then
             b.BackgroundColor3 = THEME.card
@@ -563,9 +489,7 @@ for i, name in ipairs(tabOrder) do
     btn.TextSize = 13
     btn.Parent = sidebar
     corner(btn, 6)
-    btn.MouseButton1Click:Connect(function()
-        selectTab(name)
-    end)
+    btn.MouseButton1Click:Connect(function() selectTab(name) end)
     tabButtons[name] = btn
 end
 
@@ -577,10 +501,7 @@ local function section(parent, titleText)
 end
 
 local function toggleRow(parent, feature, label, onToggle)
-    local row = newFrame(parent, {
-        Size = UDim2.new(1, 0, 0, 44),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(parent, { Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
@@ -603,13 +524,7 @@ local function toggleRow(parent, feature, label, onToggle)
     toggle.MouseButton1Click:Connect(function()
         onToggle()
         local cur = false
-        if feature == "fly" then
-            cur = Fly.active
-        elseif feature == "esp" then
-            cur = ESP.enabled
-        elseif feature == "noclip" then
-            cur = Noclip.active
-        end
+        if feature == "fly" then cur = Fly.active elseif feature == "esp" then cur = ESP.enabled elseif feature == "noclip" then cur = Noclip.active end
         if cur then
             toggle.Text = "ON"
             toggle.BackgroundColor3 = THEME.green
@@ -626,9 +541,7 @@ local function toggleRow(parent, feature, label, onToggle)
     bind.Position = UDim2.new(1, -108, 0.5, -13)
     bind.BackgroundColor3 = THEME.card
     local bindName = "—"
-    if GENV.GAG.binds[feature] then
-        bindName = GENV.GAG.binds[feature].Name
-    end
+    if GENV.GAG.binds[feature] then bindName = GENV.GAG.binds[feature].Name end
     bind.Text = "Bind: " .. bindName
     bind.TextColor3 = THEME.text_dim
     bind.Font = Enum.Font.Gotham
@@ -653,20 +566,12 @@ local function toggleRow(parent, feature, label, onToggle)
     return row
 end
 
--- MAIN TAB
 section(tabs.Main, "MOVEMENT")
-toggleRow(tabs.Main, "fly", "Fly", function()
-    Fly:toggle()
-end)
-toggleRow(tabs.Main, "noclip", "Noclip", function()
-    Noclip:toggle()
-end)
+toggleRow(tabs.Main, "fly", "Fly", function() Fly:toggle() end)
+toggleRow(tabs.Main, "noclip", "Noclip", function() Noclip:toggle() end)
 
 do
-    local row = newFrame(tabs.Main, {
-        Size = UDim2.new(1, 0, 0, 74),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(tabs.Main, { Size = UDim2.new(1, 0, 0, 74), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
@@ -689,17 +594,9 @@ do
     corner(textBox, 4)
     stroke(textBox, THEME.stroke, 1)
 
-    local slider = newFrame(row, {
-        Size = UDim2.new(1, 0, 0, 6),
-        Position = UDim2.fromOffset(0, 38),
-        BackgroundColor3 = THEME.panel,
-    })
+    local slider = newFrame(row, { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.fromOffset(0, 38), BackgroundColor3 = THEME.panel })
     corner(slider, 3)
-
-    local knob = newFrame(slider, {
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundColor3 = THEME.accent,
-    })
+    local knob = newFrame(slider, { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = THEME.accent })
     corner(knob, 7)
 
     local function set_knob()
@@ -709,40 +606,21 @@ do
 
     local function apply()
         local v = tonumber(textBox.Text)
-        if not v or v ~= v then
-            v = S.fly_speed
-        end
+        if not v or v ~= v then v = S.fly_speed end
         v = math.floor(v)
-        if v < S.fly_min then
-            v = S.fly_min
-        end
-        if v > S.fly_max then
-            v = S.fly_max
-        end
+        if v < S.fly_min then v = S.fly_min end
+        if v > S.fly_max then v = S.fly_max end
         S.fly_speed = v
         textBox.Text = tostring(v)
         set_knob()
     end
 
     set_knob()
-
-    textBox.FocusLost:Connect(function()
-        apply()
-    end)
+    textBox.FocusLost:Connect(function() apply() end)
 
     local dragging = false
-    slider.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-        end
-    end)
-    
-    UserInputService.InputEnded:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = false
-        end
-    end)
-    
+    slider.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true end end)
+    UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
     UserInputService.InputChanged:Connect(function(i)
         if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
             local rel = math.clamp((i.Position.X - slider.AbsolutePosition.X) / slider.AbsoluteSize.X, 0, 1)
@@ -757,15 +635,11 @@ do
 end
 
 do
-    local row = newFrame(tabs.Main, {
-        Size = UDim2.new(1, 0, 0, 40),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(tabs.Main, { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
     pad.PaddingRight = UDim.new(0, 12)
-
     newText(row, "Reset position", 14, THEME.text, true).Size = UDim2.new(1, -100, 1, 0)
 
     local btn = Instance.new("TextButton")
@@ -778,39 +652,26 @@ do
     btn.TextSize = 12
     btn.Parent = row
     corner(btn, 6)
-    
-    btn.MouseButton1Click:Connect(function()
-        Fly:reset_position()
-    end)
+    btn.MouseButton1Click:Connect(function() Fly:reset_position() end)
 
     row.LayoutOrder = #tabs.Main:GetChildren()
 end
 
--- ESP TAB
 section(tabs.ESP, "VISUALS")
-toggleRow(tabs.ESP, "esp", "ESP (wallhack)", function()
-    ESP:toggle()
-end)
+toggleRow(tabs.ESP, "esp", "ESP (wallhack)", function() ESP:toggle() end)
 
 do
-    local row = newFrame(tabs.ESP, {
-        Size = UDim2.new(1, 0, 0, 60),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(tabs.ESP, { Size = UDim2.new(1, 0, 0, 60), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
     pad.PaddingTop = UDim.new(0, 6)
-
     newText(row, "ESP color", 13, THEME.text_dim, true).Size = UDim2.new(1, 0, 0, 18)
 
     local colors = {
-        Color3.fromRGB(0, 255, 140),
-        Color3.fromRGB(255, 60, 60),
-        Color3.fromRGB(60, 140, 255),
-        Color3.fromRGB(255, 200, 0),
-        Color3.fromRGB(200, 80, 255),
-        Color3.fromRGB(255, 255, 255),
+        Color3.fromRGB(0, 255, 140), Color3.fromRGB(255, 60, 60),
+        Color3.fromRGB(60, 140, 255), Color3.fromRGB(255, 200, 0),
+        Color3.fromRGB(200, 80, 255), Color3.fromRGB(255, 255, 255)
     }
     for i, c in ipairs(colors) do
         local sw = Instance.new("TextButton")
@@ -821,28 +682,18 @@ do
         sw.Parent = row
         corner(sw, 4)
         stroke(sw, THEME.stroke, 1)
-        sw.MouseButton1Click:Connect(function()
-            S.esp_color = c
-            ESP:recolor()
-        end)
+        sw.MouseButton1Click:Connect(function() S.esp_color = c; ESP:recolor() end)
     end
-
     row.LayoutOrder = #tabs.ESP:GetChildren()
 end
 
--- WEATHER TAB
 section(tabs.Weather, "WEATHER")
-
 do
-    local row = newFrame(tabs.Weather, {
-        Size = UDim2.new(1, 0, 0, 64),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(tabs.Weather, { Size = UDim2.new(1, 0, 0, 64), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
     pad.PaddingRight = UDim.new(0, 12)
-
     newText(row, "Clear weather", 14, THEME.text, true).Size = UDim2.new(1, -120, 0, 20)
     newText(row, "Убирает частицы, ставит лето", 11, THEME.text_dim, false).Size = UDim2.new(1, -120, 0, 16).Position = UDim2.fromOffset(0, 22)
 
@@ -856,23 +707,16 @@ do
     btn.TextSize = 13
     btn.Parent = row
     corner(btn, 6)
-    btn.MouseButton1Click:Connect(function()
-        Weather:clear()
-    end)
-
+    btn.MouseButton1Click:Connect(function() Weather:clear() end)
     row.LayoutOrder = #tabs.Weather:GetChildren()
 end
 
 do
-    local row = newFrame(tabs.Weather, {
-        Size = UDim2.new(1, 0, 0, 40),
-        BackgroundColor3 = THEME.card,
-    })
+    local row = newFrame(tabs.Weather, { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = THEME.card })
     corner(row, 8)
     local pad = Instance.new("UIPadding", row)
     pad.PaddingLeft = UDim.new(0, 12)
     pad.PaddingRight = UDim.new(0, 12)
-
     newText(row, "Restore weather", 14, THEME.text, true).Size = UDim2.new(1, -100, 1, 0)
 
     local btn = Instance.new("TextButton")
@@ -885,18 +729,13 @@ do
     btn.TextSize = 12
     btn.Parent = row
     corner(btn, 6)
-    
-    btn.MouseButton1Click:Connect(function()
-        Weather:restore()
-    end)
-
+    btn.MouseButton1Click:Connect(function() Weather:restore() end)
     row.LayoutOrder = #tabs.Weather:GetChildren()
 end
 
 selectTab("Main")
 
 local bindingTarget = nil
-
 UserInputService.InputBegan:Connect(function(input, gp)
     if input.KeyCode == Enum.KeyCode.RightShift and not bindingTarget then
         gui.Enabled = not gui.Enabled
@@ -916,14 +755,7 @@ UserInputService.InputBegan:Connect(function(input, gp)
     if gp then return end
     for feature, key in pairs(GENV.GAG.binds) do
         if input.KeyCode == key then
-            if feature == "fly" then
-                Fly:toggle()
-            end
-            if feature == "esp" then
-                ESP:toggle()
-            end
-            if feature == "noclip" then
-                Noclip:toggle()
-            end
+            if feature == "fly" then Fly:toggle() end
+            if feature == "esp" then ESP:toggle() end
+            if feature == "noclip" then Noclip:toggle() end
         end
-    end
