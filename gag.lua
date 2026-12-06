@@ -1,3 +1,4 @@
+-- language: Lua, file: gag_real_fix.lua
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -234,14 +235,8 @@ end
 function Noclip:stop()
     if not self.active then return end
     self.active = false
-    if self.char_conn then
-        self.char_conn:Disconnect()
-        self.char_conn = nil
-    end
-    if self.heart_conn then
-        task.cancel(self.heart_conn)
-        self.heart_conn = nil
-    end
+    if self.char_conn then self.char_conn:Disconnect(); self.char_conn = nil end
+    if self.heart_conn then task.cancel(self.heart_conn); self.heart_conn = nil end
     clear_noclip(LocalPlayer.Character)
 end
 
@@ -281,8 +276,7 @@ function ESP:refresh()
     end
     for char, h in pairs(self.highlights) do
         if not seen[char] or not char.Parent then
-            h:Destroy()
-            self.highlights[char] = nil
+            h:Destroy(); self.highlights[char] = nil
         end
     end
 end
@@ -396,7 +390,7 @@ local titleCover = newFrame(titleBar, {
     BackgroundColor3 = THEME.sidebar,
 })
 
-local titleText = newText(titleBar, "  GAG PANEL (SOLARA)", 14, THEME.accent, true)
+local titleText = newText(titleBar, "  GAG PANEL (REAL)", 14, THEME.accent, true)
 titleText.Size = UDim2.new(1, -80, 1, 0)
 
 local closeBtn = Instance.new("TextButton")
