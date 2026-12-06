@@ -1,4 +1,4 @@
--- language: Lua, file: gag_real_fix.lua
+-- language: Lua, file: gag_v11.lua
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -390,7 +390,7 @@ local titleCover = newFrame(titleBar, {
     BackgroundColor3 = THEME.sidebar,
 })
 
-local titleText = newText(titleBar, "  GAG PANEL (REAL)", 14, THEME.accent, true)
+local titleText = newText(titleBar, "  GAG PANEL", 14, THEME.accent, true)
 titleText.Size = UDim2.new(1, -80, 1, 0)
 
 local closeBtn = Instance.new("TextButton")
@@ -771,8 +771,3 @@ end)
 UserInputService.InputChanged:Connect(function(i)
     if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
         local delta = i.Position - dragStart
-        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-
-print("[GAG] Loaded successfully!")
