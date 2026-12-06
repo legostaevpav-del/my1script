@@ -1,4 +1,4 @@
--- language: Lua, file: gag_final_v9.lua, target: Roblox client (Get A Grip)
+-- language: Lua, file: gag_final_v10.lua
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -75,10 +75,7 @@ function Weather:kill_particles()
     for _, obj in ipairs(Workspace:GetDescendants()) do
         local is_p = false
         for _, cls in ipairs(PARTICLE_CLASSES) do
-            if obj:IsA(cls) then
-                is_p = true
-                break
-            end
+            if obj:IsA(cls) then is_p = true; break end
         end
         if is_p and not is_inside_any_player(obj) and not is_inside_vehicle(obj) and not is_inside_tool(obj) then
             local we = true
@@ -90,16 +87,16 @@ function Weather:kill_particles()
 end
 
 function Weather:set_summer()
-    pcall(function() Lighting.Brightness = 3 end)
-    pcall(function() Lighting.ClockTime = 12 end)
-    pcall(function() Lighting.FogEnd = 100000 end)
-    pcall(function() Lighting.FogColor = Color3.fromRGB(200, 220, 255) end)
-    pcall(function() Lighting.Ambient = Color3.fromRGB(90, 90, 100) end)
-    pcall(function() Lighting.OutdoorAmbient = Color3.fromRGB(160, 180, 200) end)
+    Lighting.Brightness = 3
+    Lighting.ClockTime = 12
+    Lighting.FogEnd = 100000
+    Lighting.FogColor = Color3.fromRGB(200, 220, 255)
+    Lighting.Ambient = Color3.fromRGB(90, 90, 100)
+    Lighting.OutdoorAmbient = Color3.fromRGB(160, 180, 200)
     local atm = Lighting:FindFirstChildOfClass("Atmosphere")
     if atm then
-        pcall(function() atm.Density = 0 end)
-        pcall(function() atm.Haze = 0 end)
+        atm.Density = 0
+        atm.Haze = 0
     end
 end
 
@@ -111,12 +108,15 @@ end
 
 function Weather:restore()
     if not self.original then return end
-    for k, v in pairs(self.original) do
-        pcall(function() Lighting[k] = v end)
-    end
+    Lighting.Brightness = self.original.Brightness
+    Lighting.ClockTime = self.original.ClockTime
+    Lighting.FogEnd = self.original.FogEnd
+    Lighting.FogColor = self.original.FogColor
+    Lighting.Ambient = self.original.Ambient
+    Lighting.OutdoorAmbient = self.original.OutdoorAmbient
     for _, e in ipairs(self.disabled_particles) do
         if e.obj and e.obj.Parent then
-            pcall(function() e.obj.Enabled = e.was_enabled end)
+            e.obj.Enabled = e.was_enabled
         end
     end
     self.disabled_particles = {}
@@ -201,19 +201,19 @@ local Noclip = { active = false, char_conn = nil, heart_conn = nil }
 local function apply_noclip(char)
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then pcall(function() part.CanCollide = false end) end
+        if part:IsA("BasePart") then part.CanCollide = false end
     end
     local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then pcall(function() hum.PlatformStand = true end) end
+    if hum then hum.PlatformStand = true end
 end
 
 local function clear_noclip(char)
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then pcall(function() part.CanCollide = true end) end
+        if part:IsA("BasePart") then part.CanCollide = true end
     end
     local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then pcall(function() hum.PlatformStand = false end) end
+    if hum then hum.PlatformStand = false end
 end
 
 function Noclip:start()
@@ -282,7 +282,7 @@ function ESP:refresh()
     end
     for char, h in pairs(self.highlights) do
         if not seen[char] or not char.Parent then
-            pcall(function() h:Destroy() end)
+            h:Destroy()
             self.highlights[char] = nil
         end
     end
@@ -299,7 +299,7 @@ function ESP:stop()
     if not self.enabled then return end
     self.enabled = false
     if self.conn then self.conn:Disconnect() end
-    for _, h in pairs(self.highlights) do pcall(function() h:Destroy() end) end
+    for _, h in pairs(self.highlights) do h:Destroy() end
     self.highlights = {}
     self.conn = nil
 end
@@ -310,10 +310,8 @@ end
 
 function ESP:recolor()
     for _, h in pairs(self.highlights) do
-        pcall(function()
-            h.FillColor = S.esp_color
-            h.OutlineColor = S.esp_color
-        end)
+        h.FillColor = S.esp_color
+        h.OutlineColor = S.esp_color
     end
 end
 
@@ -784,4 +782,4 @@ UserInputService.InputChanged:Connect(function(i)
     end
 end)
 
-print("[GAG] Loaded successfully.")
+print("[GAG] Loaded successfully!")
