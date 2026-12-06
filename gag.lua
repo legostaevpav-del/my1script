@@ -1,4 +1,3 @@
--- language: Lua, file: gag_final_v10.lua
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -337,7 +336,7 @@ local THEME = {
     text_dim = Color3.fromRGB(140, 140, 150),
     green = Color3.fromRGB(60, 170, 100),
     red = Color3.fromRGB(180, 70, 70),
-    stroke = Color3.fromRGB(45, 45, 55),
+    stroke = Color3.fromRGB(255, 0, 0),
 }
 
 local function newFrame(parent, props)
@@ -378,11 +377,11 @@ end
 local main = newFrame(gui, {
     Name = "MainFrame",
     Size = UDim2.fromOffset(480, 520),
-    Position = UDim2.fromOffset(40, 40),
+    Position = UDim2.new(0.5, -240, 0.5, -260),
     BackgroundColor3 = THEME.bg,
 })
 corner(main, 10)
-stroke(main, THEME.stroke, 1)
+stroke(main, THEME.stroke, 2)
 
 local titleBar = newFrame(main, {
     Name = "TitleBar",
@@ -397,7 +396,7 @@ local titleCover = newFrame(titleBar, {
     BackgroundColor3 = THEME.sidebar,
 })
 
-local titleText = newText(titleBar, "  GAG PANEL", 14, THEME.accent, true)
+local titleText = newText(titleBar, "  GAG PANEL (SOLARA)", 14, THEME.accent, true)
 titleText.Size = UDim2.new(1, -80, 1, 0)
 
 local closeBtn = Instance.new("TextButton")
